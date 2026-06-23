@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>صندوق وام خانوادگی</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#09111f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a84c;--gold2:#f0cc7a;--dark:#0e1520;--navy:#16233a;--card:#1c2e47;
+  --text:#e8edf5;--muted:#7a8fa8;--green:#2ecc71;--red:#e74c3c;--blue:#3498db;
+  --purple:#9b59b6;--orange:#e67e22;
+}
+body{font-family:Tahoma,Arial,sans-serif;background:var(--dark);color:var(--text);min-height:100vh;direction:rtl}
+button{cursor:pointer;font-family:Tahoma,Arial,sans-serif;transition:all .15s}
+button:active{transform:scale(.96)}
+input,select{font-family:Tahoma,Arial,sans-serif;direction:rtl}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0a0f1a,var(--navy));padding:16px 20px;border-bottom:1px solid rgba(201,168,76,.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.logo-text h1{font-size:18px;color:var(--gold2)}
+.logo-text p{font-size:11px;color:var(--muted);margin-top:2px}
+.header-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--gold2);padding:10px 22px;border-radius:30px;font-size:13px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.5);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;border:1px solid rgba(201,168,76,.3)}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
+.tab{padding:12px 20px;font-size:13px;font-weight:700;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;transition:all .2s;cursor:pointer}
+.tab.active{color:var(--gold2);border-bottom-color:var(--gold)}
+.tab:hover{color:var(--text)}
+
+/* CONTENT */
+.content{padding:16px;max-width:900px;margin:0 auto}
+
+/* CARDS */
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid rgba(255,255,255,.06)}
+.card-title{font-size:14px;font-weight:700;color:var(--gold2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* STATS GRID */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,.06);text-align:center}
+.stat-val{font-size:20px;font-weight:900;margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--muted)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:600px){.form-grid,.form-grid.three{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field input,.field select{padding:8px 11px;border:1.5px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.05);color:var(--text);font-size:13px}
+.field input::placeholder{color:var(--muted)}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border:none;border-radius:8px;font-weight:700;font-size:13px}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0e1520}
+.btn-green{background:linear-gradient(135deg,#1a7a45,var(--green));color:#fff}
+.btn-red{background:linear-gradient(135deg,#7a1a1a,var(--red));color:#fff}
+.btn-blue{background:linear-gradient(135deg,#1a4a7a,var(--blue));color:#fff}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:6px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:9px 10px;background:rgba(201,168,76,.12);color:var(--gold);font-size:11px;font-weight:700;text-align:center;white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;text-align:center;vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.03)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-green{background:rgba(46,204,113,.18);color:var(--green)}
+.badge-red{background:rgba(231,76,60,.18);color:var(--red)}
+.badge-gold{background:rgba(201,168,76,.18);color:var(--gold2)}
+.badge-blue{background:rgba(52,152,219,.18);color:var(--blue)}
+.badge-purple{background:rgba(155,89,182,.18);color:var(--purple)}
+
+/* LOTTERY */
+.lottery-box{background:linear-gradient(135deg,#0a1628,#1a2d4a);border:2px solid rgba(201,168,76,.3);border-radius:16px;padding:24px;text-align:center;margin-bottom:16px}
+.lottery-drum{font-size:60px;animation:none;display:block;margin:10px auto}
+.lottery-drum.spinning{animation:spin 0.3s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.lottery-result{font-size:24px;font-weight:900;color:var(--gold2);margin:12px 0;min-height:36px}
+.lottery-month{font-size:13px;color:var(--muted);margin-bottom:16px}
+
+/* MEMBER CARD */
+.member-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.03);margin-bottom:6px;border:1px solid rgba(255,255,255,.05)}
+.member-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+.member-info{flex:1;margin:0 10px;text-align:right}
+.member-name{font-weight:700;font-size:13px}
+.member-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.member-badges{display:flex;gap:4px;flex-wrap:wrap}
+
+/* PROGRESS */
+.progress-bar{background:rgba(255,255,255,.08);border-radius:10px;height:6px;margin-top:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
+
+/* SECTION TOGGLE */
+.section-hide{display:none}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border-radius:14px;padding:22px;width:100%;max-width:420px;border:1px solid rgba(201,168,76,.2)}
+.modal-title{font-size:16px;font-weight:700;color:var(--gold2);margin-bottom:16px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* No data */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.empty-icon{font-size:48px;margin-bottom:12px;display:block}
+
+/* INSTALLMENT row */
+.inst-paid{opacity:.5;text-decoration:line-through}
+/* ══ PWA SERVICE WORKER REGISTRATION ════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(registration => {
+        console.log('موتور Service Worker با موفقیت روشن شد! Scope:', registration.scope);
+      })
+      .catch(error => {
+        console.error('خطا در راه‌اندازی Service Worker:', error);
+      });
+  });
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🏦</div>
+    <div class="logo-text">
+      <h1>صندوق وام خانوادگی</h1>
+      <p id="fundName">بارگذاری...</p>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="btn btn-ghost btn-sm" onclick="exportData()">💾 پشتیبان‌گیری</button>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer">📂 بازیابی<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+    <button class="btn btn-gold btn-sm" onclick="openSettings()">⚙️ تنظیمات</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dashboard')">📊 داشبورد</button>
+  <button class="tab" onclick="showTab('members')">👥 اعضا</button>
+  <button class="tab" onclick="showTab('lottery')">🎲 قرعه‌کشی</button>
+  <button class="tab" onclick="showTab('installments')">💳 اقساط</button>
+  <button class="tab" onclick="showTab('history')">📋 تاریخچه</button>
+</div>
+
+<!-- DASHBOARD TAB -->
+<div id="tab-dashboard" class="content">
+  <div class="stats" id="statsGrid"></div>
+
+  <div class="card">
+    <div class="card-title">🏆 وضعیت دریافت وام</div>
+    <div id="loanStatus"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ بدهکاران اقساط</div>
+    <div id="debtorsList"></div>
+  </div>
+</div>
+
+<!-- MEMBERS TAB -->
+<div id="tab-members" class="content section-hide">
+  <div class="card">
+    <div class="card-title">➕ افزودن عضو جدید</div>
+    <div class="form-grid" style="margin-bottom:12px">
+      <div class="field"><label>نام و نام‌خانوادگی</label><input id="mName" placeholder="مثلاً: علی احمدی"></div>
+      <div class="field"><label>شماره تماس (اختیاری)</label><input id="mPhone" placeholder="09..."></div>
+    </div>
+    <button class="btn btn-gold" onclick="addMember()">+ افزودن عضو</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👥 لیست اعضا (<span id="memberCount">0</span> نفر)</div>
+    <div id="membersList"><div class="empty"><span class="empty-icon">👤</span>هیچ عضوی ثبت نشده</div></div>
+  </div>
+</div>
+
+<!-- LOTTERY TAB -->
+<div id="tab-lottery" class="content section-hide">
+  <div class="lottery-box">
+    <span class="lottery-drum" id="lotteryDrum">🎲</span>
+    <div class="lottery-month" id="lotteryMonthLabel">ماه بعدی: <strong id="nextLotteryMonth">—</strong></div>
+    <div class="lottery-result" id="lotteryResult">آماده قرعه‌کشی</div>
+    <button class="btn btn-gold" onclick="doLottery()" id="lotteryBtn" style="padding:12px 32px;font-size:15px">🎲 انجام قرعه‌کشی</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 نتایج قرعه‌کشی‌های قبلی</div>
+    <div id="lotteryHistory"></div>
+  </div>
+</div>
+
+<!-- INSTALLMENTS TAB -->
+<div id="tab-installments" class="content section-hide">
+  <div class="card">
+    <div class="card-title">💰 ثبت پرداخت قسط</div>
+    <div class="form-grid three" style="margin-bottom:12px">
+      <div class="field"><label>عضو</label><select id="payMember"><option value="">انتخاب کنید...</option></select></div>
+      <div class="field"><label>ماه</label><select id="payMonth"><option value="">انتخاب کنید...</option></select></div>
+      <div class="field"><label>مبلغ (ریال)</label><input id="payAmount" type="text" placeholder="خودکار پر می‌شود" style="direction:ltr"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-green" onclick="recordPayment()">✓ ثبت پرداخت</button>
+      <button class="btn btn-ghost" onclick="markAllThisMonth()">📥 ثبت همه اقساط این ماه</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 جدول اقساط کامل</div>
+    <div style="overflow-x:auto"><table class="tbl" id="installTable"><thead></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" class="content section-hide">
+  <div class="card">
+    <div class="card-title">📋 تاریخچه رویدادها</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div class="modal-title">⚙️ تنظیمات صندوق</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><label>نام صندوق</label><input id="sFundName" placeholder="صندوق وام خانوادگی ما"></div>
+      <div class="field"><label>مبلغ کل وام (ریال)</label><input id="sLoanAmount" type="text" placeholder="1000000000" style="direction:ltr"></div>
+      <div class="field"><label>تعداد اعضا</label><input id="sMemberCount" type="number" placeholder="10" min="2" max="50"></div>
+      <div class="field"><label>ماه شروع</label><input id="sStartMonth" placeholder="مثلاً: فروردین ۱۴۰۵"></div>
+      <div class="field"><label>مبلغ قسط ماهانه هر عضو (ریال — خودکار محاسبه می‌شود)</label><input id="sInstallment" type="text" readonly style="direction:ltr;color:var(--gold2);font-weight:700"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeSettings()">انصراف</button>
+      <button class="btn btn-gold" onclick="saveSettings()">💾 ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════
+let fund = {
+  name: 'صندوق وام خانوادگی',
+  loanAmount: 1000000000,
+  memberCount: 10,
+  startMonth: 'فروردین ۱۴۰۵',
+  installmentPerMonth: 100000000
+};
+let members = [];
+let lotteries = []; // [{month, memberId, date}]
+let payments = [];  // [{memberId, month, amount, date}]
+let history = [];   // [{text, date, type}]
+let currentMonth = 1; // دوره جاری (۱ = ماه اول)
+
+const COLORS = ['#c9a84c','#3498db','#2ecc71','#e74c3c','#9b59b6','#e67e22','#1abc9c','#e91e63','#00bcd4','#8bc34a','#ff5722','#607d8b','#795548','#009688','#673ab7'];
+
+const fc = n => Number(n||0).toLocaleString('fa-IR');
+const fr = n => fc(n) + ' ریال';
+function toast(m, dur=2700){const t=document.getElementById('toast');t.textContent=m;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',dur);}
+
+// ══ SUPABASE ══════════════════════════════════════
+const SB_URL='https://uhofpucwpikudqugodcn.supabase.co';
+const SB_KEY='sb_publishable_-Ru1QsLijUXolslJC9zkXw_bv73EqPB';
+const sbH=()=>({'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY});
+
+async function sbSelect(table,filter=''){
+  const res=await fetch(`${SB_URL}/rest/v1/${table}?${filter}`,{headers:{...sbH(),'Prefer':'return=representation'}});
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+async function sbUpsert(table,row){
+  const res=await fetch(`${SB_URL}/rest/v1/${table}`,{method:'POST',headers:{...sbH(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify(row)});
+  if(!res.ok) throw new Error(await res.text());
+}
+async function sbDelete(table,id){
+  const res=await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:sbH()});
+  if(!res.ok) throw new Error(await res.text());
+}
+
+function setSyncStatus(state){
+  let bar=document.getElementById('sbBar');
+  if(!bar){bar=document.createElement('div');bar.id='sbBar';bar.style.cssText='position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;transition:.3s;opacity:0';document.body.appendChild(bar);}
+  if(state==='sync'){bar.style.background='linear-gradient(90deg,#c9a84c,#f0cc7a)';bar.style.opacity='1';}
+  else if(state==='ok'){bar.style.opacity='0';}
+  else{bar.style.background='#e74c3c';bar.style.opacity='1';}
+}
+
+// ══ STORAGE ══════════════════════════════════════
+async function save(){
+  setSyncStatus('sync');
+  try{
+    await Promise.all([
+      sbUpsert('sandogh_fund',{id:'main',data:fund}),
+      sbUpsert('sandogh_fund',{id:'meta',data:{currentMonth,history}})
+    ]);
+    setSyncStatus('ok');
+  }catch(e){setSyncStatus('err');console.error('save error:',e);}
+}
+
+async function saveMember(m){
+  setSyncStatus('sync');
+  try{await sbUpsert('sandogh_members',{id:m.id,data:m});setSyncStatus('ok');}
+  catch(e){setSyncStatus('err');console.error(e);}
+}
+async function deleteMemberRemote(id){
+  try{await sbDelete('sandogh_members',id);}catch(e){console.error(e);}
+}
+async function saveLottery(l){
+  setSyncStatus('sync');
+  try{await sbUpsert('sandogh_lotteries',{id:l.month+'_'+l.memberId,data:l});setSyncStatus('ok');}
+  catch(e){setSyncStatus('err');console.error(e);}
+}
+async function savePayment(p){
+  setSyncStatus('sync');
+  try{await sbUpsert('sandogh_payments',{id:p.id,data:p});setSyncStatus('ok');}
+  catch(e){setSyncStatus('err');console.error(e);}
+}
+async function deletePaymentRemote(memberId,month){
+  setSyncStatus('sync');
+  try{
+    const rows=await sbSelect('sandogh_payments',`data->>memberId=eq.${memberId}&data->>month=eq.${month}`);
+    await Promise.all(rows.map(r=>sbDelete('sandogh_payments',r.id)));
+    setSyncStatus('ok');
+  }catch(e){setSyncStatus('err');console.error(e);}
+}
+
+async function load(){
+  setSyncStatus('sync');
+  try{
+    const [fundRows,memberRows,lotteryRows,paymentRows]=await Promise.all([
+      sbSelect('sandogh_fund'),
+      sbSelect('sandogh_members','order=created_at.asc'),
+      sbSelect('sandogh_lotteries','order=created_at.asc'),
+      sbSelect('sandogh_payments','order=created_at.asc')
+    ]);
+    const mainRow=fundRows.find(r=>r.id==='main');
+    const metaRow=fundRows.find(r=>r.id==='meta');
+    if(mainRow) fund=mainRow.data;
+    if(metaRow){currentMonth=metaRow.data.currentMonth||1;history=metaRow.data.history||[];}
+    members=memberRows.map(r=>r.data);
+    lotteries=lotteryRows.map(r=>r.data);
+    payments=paymentRows.map(r=>r.data);
+    setSyncStatus('ok');
+  }catch(e){
+    setSyncStatus('err');
+    console.error('load error:',e);
+    toast('خطا در اتصال به سرور — حالت آفلاین',4000);
+  }
+  renderAll();
+}
+
+// ══ EXPORT / IMPORT ══════════════════════════════
+function exportData(){
+  const blob=new Blob([JSON.stringify({fund,members,lotteries,payments,history,currentMonth},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`sandogh_backup_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  toast('پشتیبان ذخیره شد ✓');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!d.fund){toast('❌ فایل معتبر نیست');return;}
+      if(!confirm('⚠️ داده‌های فعلی جایگزین می‌شوند. ادامه دهید؟'))return;
+      fund=d.fund;members=d.members||[];lotteries=d.lotteries||[];
+      payments=d.payments||[];history=d.history||[];currentMonth=d.currentMonth||1;
+      save();renderAll();toast('بازیابی موفق ✓');
+    }catch{toast('❌ خطا در خواندن فایل');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+// ══ TABS ══════════════════════════════════════════
+function showTab(name){
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add('section-hide'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.remove('section-hide');
+  event.currentTarget.classList.add('active');
+  if(name==='installments')renderInstallTable();
+}
+
+// ══ SETTINGS ══════════════════════════════════════
+function openSettings(){
+  document.getElementById('sFundName').value=fund.name;
+  document.getElementById('sLoanAmount').value=fund.loanAmount;
+  document.getElementById('sMemberCount').value=fund.memberCount;
+  document.getElementById('sStartMonth').value=fund.startMonth;
+  document.getElementById('sInstallment').value=fund.installmentPerMonth;
+  document.getElementById('settingsModal').classList.add('show');
+}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('show');}
+function saveSettings(){
+  const la=parseFloat(String(document.getElementById('sLoanAmount').value).replace(/,/g,''))||fund.loanAmount;
+  const mc=parseInt(document.getElementById('sMemberCount').value)||fund.memberCount;
+  fund.name=document.getElementById('sFundName').value||fund.name;
+  fund.loanAmount=la;
+  fund.memberCount=mc;
+  fund.startMonth=document.getElementById('sStartMonth').value||fund.startMonth;
+  fund.installmentPerMonth=Math.round(la/mc);
+  document.getElementById('fundName').textContent=fund.name;
+  save();closeSettings();renderAll();
+  toast('تنظیمات ذخیره شد ✓');
+}
+document.getElementById('sLoanAmount').addEventListener('input',()=>{
+  const la=parseFloat(String(document.getElementById('sLoanAmount').value).replace(/,/g,''))||0;
+  const mc=parseInt(document.getElementById('sMemberCount').value)||1;
+  document.getElementById('sInstallment').value=la&&mc?Math.round(la/mc):'';
+});
+document.getElementById('sMemberCount').addEventListener('input',()=>{
+  const la=parseFloat(String(document.getElementById('sLoanAmount').value).replace(/,/g,''))||0;
+  const mc=parseInt(document.getElementById('sMemberCount').value)||1;
+  document.getElementById('sInstallment').value=la&&mc?Math.round(la/mc):'';
+});
+
+// ══ MEMBERS ══════════════════════════════════════
+function addMember(){
+  const name=document.getElementById('mName').value.trim();
+  if(!name){toast('نام عضو را وارد کنید');return;}
+  if(members.length>=fund.memberCount){toast(`❌ تعداد اعضا به حداکثر (${fund.memberCount}) رسیده`);return;}
+  const phone=document.getElementById('mPhone').value.trim();
+  const id=Date.now().toString();
+  members.push({id,name,phone,joinDate:new Date().toLocaleDateString('fa-IR'),color:COLORS[members.length%COLORS.length]});
+  document.getElementById('mName').value='';
+  document.getElementById('mPhone').value='';
+  addHistory(`عضو جدید «${name}» به صندوق پیوست`,'green');
+  save();saveMember(members[members.length-1]);renderAll();toast(`${name} اضافه شد ✓`);
+}
+function deleteMember(id){
+  const m=members.find(x=>x.id===id);
+  if(!m)return;
+  if(lotteries.find(l=>l.memberId===id)){toast('❌ این عضو قرعه‌کشی برنده شده — امکان حذف نیست');return;}
+  if(!confirm(`حذف عضو «${m.name}»؟`))return;
+  members=members.filter(x=>x.id!==id);
+  payments=payments.filter(p=>p.memberId!==id);
+  addHistory(`عضو «${m.name}» از صندوق حذف شد`,'red');
+  deleteMemberRemote(id);save();renderAll();toast('حذف شد');
+}
+function renderMembers(){
+  document.getElementById('memberCount').textContent=members.length;
+  const box=document.getElementById('membersList');
+  if(!members.length){box.innerHTML='<div class="empty"><span class="empty-icon">👤</span>هیچ عضوی ثبت نشده</div>';return;}
+  box.innerHTML=members.map((m,i)=>{
+    const received=lotteries.find(l=>l.memberId===m.id);
+    const paidMonths=payments.filter(p=>p.memberId===m.id).length;
+    const totalMonths=currentMonth;
+    const pct=totalMonths>0?Math.round(paidMonths/totalMonths*100):0;
+    const debt=(totalMonths-paidMonths)*fund.installmentPerMonth;
+    return`<div class="member-row">
+      <div class="member-avatar" style="background:${m.color}22;color:${m.color}">${m.name[0]}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="member-sub">${m.phone||'بدون شماره'} | پیوستن: ${m.joinDate}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:3px">${paidMonths} از ${totalMonths} قسط پرداخت | ${debt>0?'بدهی: '+fr(debt):'بدون بدهی'}</div>
+      </div>
+      <div class="member-badges">
+        <span class="badge ${received?'badge-gold':'badge-blue'}">${received?'وام گرفته ✓':'در انتظار'}</span>
+        ${debt>0?'<span class="badge badge-red">بدهکار</span>':'<span class="badge badge-green">پرداخت کامل</span>'}
+        <button class="btn btn-red btn-sm" onclick="deleteMember('${m.id}')" title="حذف عضو">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══ LOTTERY ══════════════════════════════════════
+function getEligibleMembers(){
+  // اعضایی که هنوز وام نگرفتن
+  return members.filter(m=>!lotteries.find(l=>l.memberId===m.id));
+}
+function doLottery(){
+  if(members.length<2){toast('❌ حداقل ۲ عضو لازم است');return;}
+  const eligible=getEligibleMembers();
+  if(!eligible.length){toast('🎉 همه اعضا وام دریافت کرده‌اند!');return;}
+  const monthLabel=`ماه ${currentMonth} — ${fund.startMonth}`;
+  if(lotteries.find(l=>l.month===currentMonth)){toast('❌ قرعه‌کشی این ماه قبلاً انجام شده');return;}
+
+  // انیمیشن
+  const drum=document.getElementById('lotteryDrum');
+  const resultEl=document.getElementById('lotteryResult');
+  const btn=document.getElementById('lotteryBtn');
+  btn.disabled=true;
+  drum.classList.add('spinning');
+  resultEl.textContent='🎲 قرعه‌کشی در حال انجام...';
+
+  let rounds=0;
+  const interval=setInterval(()=>{
+    const rand=eligible[Math.floor(Math.random()*eligible.length)];
+    resultEl.textContent=rand.name;
+    rounds++;
+    if(rounds>15){
+      clearInterval(interval);
+      drum.classList.remove('spinning');
+      // برنده نهایی
+      const winner=eligible[Math.floor(Math.random()*eligible.length)];
+      resultEl.textContent=`🏆 ${winner.name}`;
+      drum.textContent='🏆';
+      setTimeout(()=>{drum.textContent='🎲';},3000);
+      const lotEntry={month:currentMonth-1,memberId:winner.id,memberName:winner.name,date:new Date().toLocaleDateString('fa-IR'),monthLabel};
+      lotteries.push(lotEntry);
+      currentMonth++;
+      addHistory(`قرعه‌کشی ماه ${currentMonth-1}: برنده «${winner.name}» — ${fr(fund.loanAmount)}`,'gold');
+      save();saveLottery(lotEntry);renderAll();
+      btn.disabled=false;
+      toast(`🎉 ${winner.name} برنده وام شد!`,4000);
+    }
+  },120);
+}
+function renderLottery(){
+  const label=`ماه ${currentMonth}`;
+  document.getElementById('nextLotteryMonth').textContent=label;
+  const eligible=getEligibleMembers();
+  const btn=document.getElementById('lotteryBtn');
+  if(!eligible.length){btn.textContent='✅ همه دریافت کردند';btn.disabled=true;}
+  else{btn.textContent='🎲 انجام قرعه‌کشی';btn.disabled=false;}
+
+  const box=document.getElementById('lotteryHistory');
+  if(!lotteries.length){box.innerHTML='<div class="empty"><span class="empty-icon">🎲</span>هنوز قرعه‌کشی انجام نشده</div>';return;}
+  const rows=lotteries.slice().reverse().map(l=>{
+    const m=members.find(x=>x.id===l.memberId);
+    const color=m?.color||'#c9a84c';
+    return`<tr>
+      <td>${l.monthLabel}</td>
+      <td><span style="color:${color};font-weight:700">${l.memberName}</span></td>
+      <td><span class="badge badge-gold">${fr(fund.loanAmount)}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${l.date}</td>
+    </tr>`;
+  }).join('');
+  box.innerHTML=`<table class="tbl"><thead><tr><th>ماه</th><th>برنده</th><th>مبلغ وام</th><th>تاریخ</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ══ PAYMENTS ══════════════════════════════════════
+function renderPaymentForm(){
+  const ms=document.getElementById('payMember');
+  ms.innerHTML='<option value="">انتخاب کنید...</option>'+members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  const mo=document.getElementById('payMonth');
+  mo.innerHTML='<option value="">انتخاب کنید...</option>';
+  for(let i=1;i<=currentMonth;i++) mo.innerHTML+=`<option value="${i}">ماه ${i}</option>`;
+  document.getElementById('payAmount').value=fund.installmentPerMonth;
+}
+function recordPayment(){
+  const mid=document.getElementById('payMember').value;
+  const month=parseInt(document.getElementById('payMonth').value);
+  const amount=parseFloat(String(document.getElementById('payAmount').value).replace(/,/g,''))||fund.installmentPerMonth;
+  if(!mid){toast('عضو را انتخاب کنید');return;}
+  if(!month){toast('ماه را انتخاب کنید');return;}
+  if(payments.find(p=>p.memberId===mid&&p.month===month)){toast('❌ این قسط قبلاً ثبت شده');return;}
+  const newPay={id:Date.now().toString(),memberId:mid,month,amount,date:new Date().toLocaleDateString('fa-IR')};
+  payments.push(newPay);
+  addHistory(`«${m.name}» قسط ماه ${month} را پرداخت کرد`,'green');
+  save();savePayment(newPay);renderAll();
+  toast(`قسط ماه ${month} برای ${m.name} ثبت شد ✓`);
+}
+function markAllThisMonth(){
+  if(!confirm(`ثبت پرداخت همه اعضا برای ماه ${currentMonth-1}؟`))return;
+  let cnt=0;
+  members.forEach(m=>{
+    const month=currentMonth-1;
+    if(!payments.find(p=>p.memberId===m.id&&p.month===month)){
+      const newPay={id:Date.now().toString()+m.id,memberId:m.id,month,amount:fund.installmentPerMonth,date:new Date().toLocaleDateString('fa-IR')};
+      payments.push(newPay);
+      savePayment(newPay);
+      cnt++;
+    }
+  });
+  if(cnt){addHistory(`پرداخت گروهی ماه ${currentMonth-1}: ${cnt} نفر`,'green');save();renderAll();toast(`${cnt} قسط ثبت شد ✓`);}
+  else toast('همه اقساط این ماه قبلاً ثبت شده');
+}
+function togglePayment(memberId,month){
+  const exists=payments.find(p=>p.memberId===memberId&&p.month===month);
+  if(exists){
+    if(!confirm('حذف این پرداخت؟'))return;
+    payments=payments.filter(p=>!(p.memberId===memberId&&p.month===month));
+    const m=members.find(x=>x.id===memberId);
+    addHistory(`پرداخت «${m.name}» ماه ${month} لغو شد`,'red');
+    deletePaymentRemote(memberId,month);
+    save();
+  } else {
+    const m=members.find(x=>x.id===memberId);
+    const newPay={id:Date.now().toString(),memberId,month,amount:fund.installmentPerMonth,date:new Date().toLocaleDateString('fa-IR')};
+    payments.push(newPay);
+    addHistory(`«${m.name}» قسط ماه ${month} را پرداخت کرد`,'green');
+    savePayment(newPay);save();
+  }renderAll();renderInstallTable();
+}
+function renderInstallTable(){
+  const tbl=document.getElementById('installTable');
+  if(!members.length||currentMonth<=1){tbl.innerHTML='<thead></thead><tbody><tr><td colspan="100" style="text-align:center;padding:20px;color:var(--muted)">اطلاعاتی برای نمایش وجود ندارد</td></tr></tbody>';return;}
+  let th='<tr><th>عضو</th>';
+  for(let i=1;i<currentMonth;i++) th+=`<th>ماه ${i}</th>`;
+  th+='<th>پرداختی</th><th>بدهی</th></tr>';
+  let tbody='';
+  members.forEach(m=>{
+    const color=m.color;
+    let row=`<td><span style="color:${color};font-weight:700">${m.name}</span></td>`;
+    let paid=0,debt=0;
+    for(let i=1;i<currentMonth;i++){
+      const isPaid=!!payments.find(p=>p.memberId===m.id&&p.month===i);
+      if(isPaid) paid++;
+      else debt++;
+      row+=`<td><button onclick="togglePayment('${m.id}',${i})" style="background:none;border:none;font-size:18px;cursor:pointer" title="${isPaid?'لغو پرداخت':'ثبت پرداخت'}">${isPaid?'✅':'⬜'}</button></td>`;
+    }
+    row+=`<td style="color:var(--green);font-weight:700">${fc(paid*fund.installmentPerMonth)}</td>`;
+    row+=`<td style="color:${debt>0?'var(--red)':'var(--green)'};font-weight:700">${debt>0?fr(debt*fund.installmentPerMonth):'—'}</td>`;
+    tbody+=`<tr>${row}</tr>`;
+  });
+  tbl.innerHTML=`<thead>${th}</thead><tbody>${tbody}</tbody>`;
+}
+
+// ══ DASHBOARD ════════════════════════════════════
+function renderDashboard(){
+  const totalExpected=(currentMonth-1)*members.length*fund.installmentPerMonth;
+  const totalPaid=payments.reduce((s,p)=>s+p.amount,0);
+  const totalDebt=Math.max(0,totalExpected-totalPaid);
+  const loanCount=lotteries.length;
+  const remaining=members.length-loanCount;
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat"><div class="stat-val" style="color:var(--gold2)">${fc(fund.loanAmount)}</div><div class="stat-label">مبلغ وام (ریال)</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--blue)">${members.length}/${fund.memberCount}</div><div class="stat-label">تعداد اعضا</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--green)">${fc(fund.installmentPerMonth)}</div><div class="stat-label">قسط ماهانه (ریال)</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--green)">${fc(totalPaid)}</div><div class="stat-label">جمع دریافتی (ریال)</div></div>
+    <div class="stat"><div class="stat-val" style="color:${totalDebt>0?'var(--red)':'var(--green)'}">${fc(totalDebt)}</div><div class="stat-label">جمع بدهی‌ها (ریال)</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--purple)">${loanCount} / ${members.length}</div><div class="stat-label">وام داده شده</div></div>
+  `;
+
+  // وضعیت وام
+  const lsBox=document.getElementById('loanStatus');
+  if(!members.length){lsBox.innerHTML='<div class="empty"><span class="empty-icon">👥</span>ابتدا اعضا را اضافه کنید</div>';return;}
+  lsBox.innerHTML=members.map(m=>{
+    const received=lotteries.find(l=>l.memberId===m.id);
+    const paidCount=payments.filter(p=>p.memberId===m.id).length;
+    const pct=fund.memberCount>0?Math.round(paidCount/fund.memberCount*100):0;
+    return`<div class="member-row">
+      <div class="member-avatar" style="background:${m.color}22;color:${m.color}">${m.name[0]}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:3px">${paidCount} قسط پرداخت (${pct}%)</div>
+      </div>
+      <div class="member-badges">
+        ${received?`<span class="badge badge-gold">🏆 ماه ${received.month}</span>`:'<span class="badge badge-blue">در انتظار</span>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  // بدهکاران
+  const debtors=members.filter(m=>{
+    const paidCount=payments.filter(p=>p.memberId===m.id).length;
+    return paidCount<(currentMonth-1);
+  });
+  const dBox=document.getElementById('debtorsList');
+  if(!debtors.length){dBox.innerHTML='<div style="text-align:center;padding:16px;color:var(--green);font-weight:700">✅ همه اعضا بدهی ندارند</div>';return;}
+  dBox.innerHTML=debtors.map(m=>{
+    const paidCount=payments.filter(p=>p.memberId===m.id).length;
+    const debt=(currentMonth-1-paidCount)*fund.installmentPerMonth;
+    return`<div class="member-row">
+      <div class="member-avatar" style="background:rgba(231,76,60,.15);color:var(--red)">${m.name[0]}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="member-sub">${(currentMonth-1-paidCount)} ماه عقب‌افتاده</div>
+      </div>
+      <span class="badge badge-red">${fr(debt)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ══ HISTORY ══════════════════════════════════════
+function addHistory(text,type='blue'){
+  history.unshift({text,type,date:new Date().toLocaleDateString('fa-IR')+' '+new Date().toLocaleTimeString('fa-IR')});
+  if(history.length>200) history=history.slice(0,200);
+}
+function renderHistory(){
+  const box=document.getElementById('historyList');
+  if(!history.length){box.innerHTML='<div class="empty"><span class="empty-icon">📋</span>هیچ رویدادی ثبت نشده</div>';return;}
+  box.innerHTML=history.map(h=>{
+    const cls={green:'badge-green',red:'badge-red',gold:'badge-gold',blue:'badge-blue'}[h.type]||'badge-blue';
+    return`<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.05)">
+      <span class="badge ${cls}" style="flex-shrink:0;margin-top:2px">${h.type==='green'?'✓':h.type==='red'?'✗':h.type==='gold'?'★':'•'}</span>
+      <div style="flex:1"><div style="font-size:13px">${h.text}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">${h.date}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ══ RENDER ALL ════════════════════════════════════
+function renderAll(){
+  document.getElementById('fundName').textContent=fund.name;
+  renderDashboard();
+  renderMembers();
+  renderLottery();
+  renderPaymentForm();
+  renderHistory();
+}
+
+// ══ INIT ══════════════════════════════════════════
+load();
+</script>
+</body>
+</html>
